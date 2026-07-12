@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HomeBid Exchange — Digital Home Repair Marketplace</title>
+<style>
+:root{--navy:#0d2b45;--navy-light:#1a3d5c;--navy-dark:#081a2c;--gold:#c9a84c;--gold-light:#e8c96d;--gold-dark:#a07830;--gray-50:#f8f9fa;--gray-100:#f0f2f5;--gray-200:#e4e7eb;--gray-300:#d1d5db;--gray-500:#6b7280;--gray-700:#374151;--gray-900:#111827;--green:#10b981;--red:#ef4444;--orange:#f59e0b;--blue:#3b82f6;--shadow-sm:0 1px 3px rgba(0,0,0,.1);--shadow:0 4px 6px rgba(0,0,0,.1);--shadow-lg:0 10px 25px rgba(0,0,0,.15);--radius:12px;--radius-sm:8px;--radius-lg:16px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--gray-50);color:var(--gray-900)}
+button{cursor:pointer}input,textarea,select{font-family:inherit}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--gray-100)}::-webkit-scrollbar-thumb{background:var(--navy-light);border-radius:3px}
+#app{min-height:100vh}
+/* TOPBAR */
+.topbar{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.topbar-brand{display:flex;align-items:center;gap:10px;cursor:pointer;color:#fff;text-decoration:none}
+.brand-icon{width:38px;height:38px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:var(--navy)}
+.brand-name{font-size:20px;font-weight:700;letter-spacing:-.3px}.brand-name span{color:var(--gold)}
+.topbar-nav{display:flex;gap:8px}
+.topbar-nav button{background:transparent;border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 16px;border-radius:8px;font-size:14px;font-weight:500;transition:all .2s}
+.topbar-nav button:hover,.topbar-nav button.active{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.topbar-user{display:flex;align-items:center;gap:8px;font-size:14px;color:rgba(255,255,255,.8)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+/* PORTAL LAYOUT */
+.portal-layout{display:flex;min-height:calc(100vh - 64px)}
+.sidebar{width:240px;background:var(--navy-dark);color:#fff;padding:24px 0;flex-shrink:0;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto}
+.sidebar-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.4);margin:16px 0 6px;padding:0 8px}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;color:rgba(255,255,255,.7);transition:all .15s;margin-bottom:2px;border:none;background:transparent;width:100%;text-align:left;margin-left:8px;margin-right:8px;width:calc(100% - 16px)}
+.sidebar-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.sidebar-item.active{background:var(--gold);color:var(--navy);font-weight:600}
+.sidebar-badge{margin-left:auto;background:var(--gold);color:var(--navy);font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+.sidebar-item.active .sidebar-badge{background:var(--navy);color:var(--gold)}
+.main-content{flex:1;padding:28px;overflow-y:auto;background:var(--gray-50)}
+/* LANDING */
+.landing{min-height:100vh;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 60%,#1e4d7b 100%);display:flex;flex-direction:column;align-items:center}
+.landing-hero{text-align:center;padding:80px 24px 60px;color:#fff}
+.landing-logo{width:72px;height:72px;background:var(--gold);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;color:var(--navy);margin:0 auto 24px;box-shadow:0 8px 32px rgba(201,168,76,.4)}
+.landing-title{font-size:42px;font-weight:800;margin-bottom:12px;letter-spacing:-1px}.landing-title span{color:var(--gold)}
+.landing-subtitle{font-size:18px;color:rgba(255,255,255,.75);max-width:560px;margin:0 auto 48px;line-height:1.6}
+.landing-stats{display:flex;gap:48px;justify-content:center;margin-bottom:60px}
+.lstat{text-align:center}.lstat-num{font-size:32px;font-weight:800;color:var(--gold)}.lstat-label{font-size:13px;color:rgba(255,255,255,.6);margin-top:4px}
+.portal-cards{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;padding:0 24px 80px}
+.portal-card{background:#fff;border-radius:20px;padding:40px 36px;width:320px;text-align:center;box-shadow:var(--shadow-lg);transition:transform .3s,box-shadow .3s;cursor:pointer;border:2px solid transparent}
+.portal-card:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(0,0,0,.25);border-color:var(--gold)}
+.pc-icon{font-size:48px;margin-bottom:20px}.pc-title{font-size:22px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.pc-desc{font-size:14px;color:var(--gray-500);line-height:1.6;margin-bottom:28px}
+.pc-btn{display:block;width:100%;padding:14px;border-radius:10px;font-size:15px;font-weight:600;border:none;transition:all .2s;cursor:pointer}
+.pc-btn:hover{filter:brightness(1.1);transform:scale(1.02)}
+.pc-btn.hw{background:var(--navy);color:#fff}.pc-btn.ct{background:var(--green);color:#fff}.pc-btn.ad{background:var(--gold);color:var(--navy)}
+/* CARDS */
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:20px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.card-title{font-size:18px;font-weight:700;color:var(--gray-900)}.card-sub{font-size:13px;color:var(--gray-500);margin-top:3px}
+.section-title{font-size:22px;font-weight:700;color:var(--gray-900);margin-bottom:6px}
+.section-sub{font-size:14px;color:var(--gray-500);margin-bottom:24px}
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:#fff;border-radius:var(--radius);padding:20px 24px;box-shadow:var(--shadow);border-left:4px solid var(--gold)}
+.stat-card.navy{border-color:var(--navy)}.stat-card.green{border-color:var(--green)}.stat-card.blue{border-color:var(--blue)}.stat-card.red{border-color:var(--red)}
+.stat-lbl{font-size:11px;color:var(--gray-500);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.stat-val{font-size:28px;font-weight:800;color:var(--gray-900);margin:6px 0 4px}
+.stat-chg{font-size:13px;color:var(--green);font-weight:500}.stat-chg.neg{color:var(--red)}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;border:none;transition:all .2s;cursor:pointer}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy-light)}
+.btn-gold{background:var(--gold);color:var(--navy)}.btn-gold:hover{background:var(--gold-light)}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{filter:brightness(1.1)}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{filter:brightness(1.1)}
+.btn-outline{background:transparent;color:var(--navy);border:1.5px solid var(--navy)}.btn-outline:hover{background:var(--navy);color:#fff}
+.btn-gray{background:var(--gray-100);color:var(--gray-700)}.btn-gray:hover{background:var(--gray-200)}
+.btn-sm{padding:7px 14px;font-size:13px}.btn-lg{padding:14px 28px;font-size:16px;border-radius:var(--radius)}.btn-block{width:100%;justify-content:center}
+/* FORMS */
+.form-group{margin-bottom:20px}
+.form-label{display:block;font-size:13px;font-weight:600;color:var(--gray-700);margin-bottom:6px}
+.form-input,.form-select,.form-textarea{width:100%;padding:10px 14px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);font-size:14px;color:var(--gray-900);transition:border-color .2s,box-shadow .2s;background:#fff}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(13,43,69,.1)}
+.form-textarea{resize:vertical;min-height:100px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-hint{font-size:12px;color:var(--gray-500);margin-top:4px}
+.price-wrap{position:relative}.price-wrap .sym{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--gray-500);font-weight:600}.price-wrap .form-input{padding-left:26px}
+/* PROJECT CARDS */
+.project-list{display:flex;flex-direction:column;gap:16px}
+.project-card{background:#fff;border-radius:var(--radius);padding:20px 24px;box-shadow:var(--shadow);border-left:4px solid var(--gold);transition:box-shadow .2s;cursor:pointer}
+.project-card:hover{box-shadow:var(--shadow-lg)}.project-card.job{border-left-color:var(--green)}.project-card.done{border-left-color:var(--gray-300);opacity:.8}
+.pc-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.proj-title{font-size:16px;font-weight:700;color:var(--gray-900)}
+.proj-meta{display:flex;gap:16px;margin:8px 0;flex-wrap:wrap}
+.proj-meta-item{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--gray-500)}
+.proj-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+/* TAGS */
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.tag-navy{background:rgba(13,43,69,.1);color:var(--navy)}.tag-gold{background:rgba(201,168,76,.15);color:var(--gold-dark)}
+.tag-green{background:rgba(16,185,129,.1);color:#059669}.tag-red{background:rgba(239,68,68,.1);color:#dc2626}
+.tag-orange{background:rgba(245,158,11,.1);color:#d97706}.tag-blue{background:rgba(59,130,246,.1);color:#2563eb}
+.tag-gray{background:var(--gray-100);color:var(--gray-500)}.tag-purple{background:rgba(139,92,246,.1);color:#7c3aed}
+/* STATUS BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.badge-open{background:rgba(59,130,246,.1);color:#2563eb}.badge-bidding{background:rgba(245,158,11,.12);color:#d97706}
+.badge-hired{background:rgba(16,185,129,.1);color:#059669}.badge-done{background:var(--gray-100);color:var(--gray-500)}
+/* BID CARDS */
+.bid-list{display:flex;flex-direction:column;gap:14px}
+.bid-card{background:#fff;border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:20px;transition:border-color .2s}
+.bid-card:hover{border-color:var(--navy)}.bid-card.selected{border-color:var(--green);background:rgba(16,185,129,.03)}
+.bid-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.bid-contractor{display:flex;align-items:center;gap:12px}
+.bid-avatar{width:44px;height:44px;border-radius:50%;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+.bid-name{font-size:15px;font-weight:700;color:var(--gray-900)}
+.bid-rating{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--gray-500);margin-top:3px}
+.bid-right{text-align:right}
+.bid-amount{font-size:26px;font-weight:800;color:var(--navy)}
+.bid-desc{font-size:14px;color:var(--gray-700);line-height:1.6;margin-bottom:14px}
+.bid-actions{display:flex;gap:10px;flex-wrap:wrap}
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:var(--radius-sm)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--gray-50)}
+th{padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--gray-200);white-space:nowrap}
+td{padding:14px 16px;font-size:14px;color:var(--gray-700);border-bottom:1px solid var(--gray-100);vertical-align:middle}
+tr:last-child td{border-bottom:none}tr:hover td{background:var(--gray-50)}
+/* ADMIN PRICE CONTROLS */
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.price-section{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.price-section-head{background:var(--navy);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:10px}
+.price-section-head h3{font-size:15px;font-weight:700}
+.price-section-body{padding:20px}
+.price-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gray-100)}
+.price-row:last-child{border-bottom:none}
+.price-row-label{font-size:14px;font-weight:500;color:var(--gray-700)}
+.price-row-desc{font-size:12px;color:var(--gray-500);margin-top:2px}
+.price-input{width:110px;padding:8px 12px;border:1.5px solid var(--gray-200);border-radius:8px;font-size:14px;font-weight:700;text-align:right;color:var(--navy);transition:border-color .2s}
+.price-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.15)}
+/* MILESTONES */
+.milestone-list{display:flex;flex-direction:column}
+.ms-item{display:flex;align-items:flex-start;gap:16px;padding:16px 0;position:relative}
+.ms-item:not(:last-child)::after{content:'';position:absolute;left:18px;top:52px;bottom:-16px;width:2px;background:var(--gray-200)}
+.ms-item.ms-complete::after{background:var(--green)}
+.ms-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:700}
+.ms-dot.pending{background:var(--gray-100);color:var(--gray-500);border:2px solid var(--gray-300)}
+.ms-dot.complete{background:var(--green);color:#fff}
+.ms-dot.active{background:var(--navy);color:var(--gold);border:2px solid var(--gold)}
+.ms-info{flex:1}.ms-title{font-size:15px;font-weight:700}.ms-desc{font-size:13px;color:var(--gray-500);margin-top:2px}
+.ms-amount{font-size:16px;font-weight:800;color:var(--navy);white-space:nowrap}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(4px)}
+.modal{background:#fff;border-radius:var(--radius-lg);padding:32px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 25px 60px rgba(0,0,0,.3);animation:modalIn .25s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.modal-title{font-size:20px;font-weight:700;color:var(--gray-900)}
+.modal-close{background:var(--gray-100);border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:var(--gray-200)}
+/* TOAST */
+.toast-container{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:10px;z-index:2000}
+.toast{background:var(--gray-900);color:#fff;padding:14px 20px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;animation:toastIn .3s ease;max-width:360px;transition:opacity .4s}
+.toast.success{background:var(--green)}.toast.error{background:var(--red)}.toast.warning{background:var(--orange)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+/* MISC */
+.stars{color:#f59e0b;letter-spacing:2px}
+.tab-bar{display:flex;gap:4px;background:var(--gray-100);padding:4px;border-radius:10px;margin-bottom:24px}
+.tab-btn{flex:1;padding:8px 16px;border-radius:8px;font-size:14px;font-weight:600;border:none;background:transparent;color:var(--gray-500);cursor:pointer;transition:all .2s}
+.tab-btn.active{background:#fff;color:var(--navy);box-shadow:var(--shadow-sm)}
+.progress-bar{background:var(--gray-100);border-radius:10px;height:8px;overflow:hidden}
+.progress-fill{height:100%;background:var(--green);border-radius:10px;transition:width .4s ease}
+.progress-fill.gold{background:var(--gold)}.progress-fill.navy{background:var(--navy)}
+.alert{padding:14px 18px;border-radius:var(--radius-sm);margin-bottom:20px;display:flex;align-items:flex-start;gap:12px;font-size:14px}
+.alert-info{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);color:#1d4ed8}
+.alert-success{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);color:#065f46}
+.alert-warning{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#92400e}
+.profile-banner{background:linear-gradient(135deg,var(--navy),var(--navy-light));color:#fff;border-radius:var(--radius);padding:28px;margin-bottom:24px;display:flex;align-items:center;gap:24px}
+.profile-avatar-lg{width:80px;height:80px;border-radius:50%;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;border:4px solid rgba(255,255,255,.2);flex-shrink:0}
+.profile-info{flex:1}.profile-name{font-size:24px;font-weight:800}.profile-role{font-size:14px;color:rgba(255,255,255,.7);margin-top:4px}
+.profile-badges{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pbadge{background:rgba(255,255,255,.15);color:#fff;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.pbadge.gold{background:var(--gold);color:var(--navy)}
+.tier-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.tier-card{border-radius:var(--radius);padding:24px;text-align:center;border:2px solid transparent;position:relative;transition:all .2s;cursor:pointer}
+.tier-card:hover{transform:translateY(-2px)}
+.tier-card.current{border-color:var(--gold)}.tier-card.free{background:var(--gray-50)}.tier-card.pro{background:rgba(13,43,69,.04)}.tier-card.elite{background:rgba(201,168,76,.06)}
+.tier-badge{position:absolute;top:-10px;right:16px;background:var(--gold);color:var(--navy);font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px}
+.tier-price{font-size:32px;font-weight:900;color:var(--navy)}.tier-period{font-size:13px;color:var(--gray-500)}.tier-name{font-size:16px;font-weight:700;color:var(--gray-700);margin-bottom:16px}
+.tier-features{list-style:none;text-align:left}.tier-features li{font-size:13px;color:var(--gray-600);padding:5px 0;display:flex;align-items:center;gap:8px}.tier-features li::before{content:'✓';color:var(--green);font-weight:700}
+.notif-dot{width:8px;height:8px;background:var(--red);border-radius:50%;display:inline-block}
+.empty-state{text-align:center;padding:60px 20px;color:var(--gray-500)}
+.empty-icon{font-size:48px;margin-bottom:16px}.empty-title{font-size:18px;font-weight:700;color:var(--gray-700);margin-bottom:8px}.empty-desc{font-size:14px;line-height:1.6;margin-bottom:24px}
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:120px;padding:0 4px}
+.chart-bar-wrap{display:flex;flex-direction:column;align-items:center;flex:1;gap:6px}
+.chart-bar{width:100%;border-radius:4px 4px 0 0;min-width:20px}
+.chart-bar.bar-navy{background:var(--navy)}.chart-bar.bar-gold{background:var(--gold)}.chart-bar.bar-green{background:var(--green)}
+.chart-lbl{font-size:10px;color:var(--gray-500);white-space:nowrap}
+.divider{height:1px;background:var(--gray-100);margin:20px 0}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+@media(max-width:768px){.sidebar{display:none}.main-content{padding:16px}.landing-title{font-size:28px}.portal-cards{flex-direction:column;align-items:center}.stats-grid{grid-template-columns:1fr 1fr}.form-row{grid-template-columns:1fr}.landing-stats{gap:24px}.two-col{grid-template-columns:1fr}.three-col{grid-template-columns:1fr}}
+
+/* ── Admin Price Grid ── */
+.admin-price-grid{display:flex;flex-direction:column}
+.price-row-info{flex:1;padding-right:20px}
+.price-row-label{font-size:14px;font-weight:600;color:var(--gray-800)}
+.price-row-hint{font-size:12px;color:var(--gray-500);margin-top:2px}
+.price-row-control{display:flex;flex-direction:column;align-items:flex-end}
+.price-saved{color:var(--green);font-size:12px;font-weight:600;margin-top:4px}
+.sym-right{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--gray-500);font-weight:600;pointer-events:none}
+/* ── Tables ── */
+.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--gray-200)}
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table thead{background:var(--gray-50)}
+.data-table th{padding:12px 14px;text-align:left;font-weight:700;color:var(--gray-600);font-size:12px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--gray-200)}
+.data-table td{padding:12px 14px;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+.data-table tbody tr:hover{background:var(--gray-50)}
+.data-table tbody tr:last-child td{border-bottom:none}
+/* ── Avatar small ── */
+.avatar-sm{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0}
+/* ── Tier grid ── */
+.tier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:700px){.tier-grid{grid-template-columns:1fr}}
+.tier-card{border:2px solid var(--gray-200);border-radius:14px;overflow:hidden;transition:box-shadow .2s}
+.tier-card.current{box-shadow:0 0 0 3px var(--gold)}
+.tier-head{padding:20px 16px;text-align:center}
+.tier-name{font-size:18px;font-weight:800;letter-spacing:.5px}
+.tier-price{font-size:28px;font-weight:900;margin-top:4px}
+.tier-features{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.tier-feat{font-size:13px;color:var(--gray-700);display:flex;align-items:center;gap:6px}
+/* ── Status badges ── */
+.badge-active{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.badge-pending{background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700}
+/* ── Alerts ── */
+.alert-success{background:#d1fae5;border-color:#6ee7b7;color:#065f46}
+.alert-info{background:#dbeafe;border-color:#93c5fd;color:#1e40af}
+.alert-warning{background:#fef3c7;border-color:#fde68a;color:#92400e}
+
+</style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+<div id="modalContainer"></div>
+<div id="app"></div>
+<script>
+// ════════════════════════════════════════════════════════════
+// STATE + DATA
+// ════════════════════════════════════════════════════════════
+const DEFAULT_PRICES = {
+  commissionStandard:12,commissionGold:10,commissionPlatinum:8,
+  subscriptionFree:0,subscriptionPro:49,subscriptionElite:129,
+  homeHealthReport:19.99,projectManager:9.99,onboardingFee:39,
+  sponsoredListing:99,categorySponsorship:299,urgentBoost:29,
+  backgroundCheck:39,licenseVerification:0,disputeMediation:49,
+  inspectionFee:19,warrantyProtection:29.99
+};
+const DEFAULT_DATA = {
+  prices:{...DEFAULT_PRICES},
+  projects:[
+    {id:'p1',title:'Kitchen Sink Replacement',category:'Plumbing',description:'Need to replace kitchen sink and faucet. Old sink cracked. Looking for quality Kohler or similar.',budget:800,status:'bidding',posted:'2026-07-07',bids:3,timeline:'1 week',location:'Nashville, TN 37201',homeowner:'John P.'},
+    {id:'p2',title:'Roof Repair — Storm Damage',category:'Roofing',description:'Storm caused damage to 3 shingles and fascia board on the east side. Need professional assessment and repair.',budget:2200,status:'bidding',posted:'2026-07-08',bids:5,timeline:'2 weeks',location:'Nashville, TN 37205',homeowner:'John P.'},
+    {id:'p3',title:'Deck Staining & Sealing',category:'Carpentry',description:'400 sq ft deck needs full sanding, staining and weatherproofing. Deck is 6 years old.',budget:1200,status:'open',posted:'2026-07-09',bids:0,timeline:'3 days',location:'Nashville, TN 37211',homeowner:'John P.'},
+    {id:'p4',title:'HVAC Annual Tune-Up',category:'HVAC',description:'Need full HVAC system inspection, filter replacement and tune-up before summer. Two units.',budget:350,status:'hired',posted:'2026-07-05',bids:4,timeline:'ASAP',location:'Nashville, TN 37201',homeowner:'John P.',hiredBid:'b6',hiredContractor:'Cool Air HVAC'},
+    {id:'p5',title:'Bathroom Tile Remodel',category:'Tile & Stone',description:'Full master bathroom tile replacement. ~80 sq ft floor and 120 sq ft shower surround.',budget:4500,status:'open',posted:'2026-07-09',bids:1,timeline:'2 weeks',location:'Nashville, TN 37215',homeowner:'John P.'},
+  ],
+  bids:[
+    {id:'b1',projectId:'p1',contractorId:'c1',contractor:"Mike's Plumbing Co.",amount:650,description:"I'll replace your sink with a quality Kohler unit plus all new supply lines and shut-offs. 10-year labor warranty. Available this week.",rating:4.8,reviews:127,timeline:'4 hours',badge:'verified',tier:'elite',initials:'MP'},
+    {id:'b2',projectId:'p1',contractorId:'c2',contractor:'Nashville Pipe Pros',amount:720,description:'Complete sink replacement using your choice of fixture. My team handles cleanup and haul-away. Licensed and insured, serving Nashville since 2014.',rating:4.6,reviews:89,timeline:'1 day',badge:'pro',tier:'pro',initials:'NP'},
+    {id:'b3',projectId:'p1',contractorId:'c3',contractor:'Budget Plumbing TN',amount:480,description:'No-frills sink swap. Standard parts, 1-year warranty. Can do it tomorrow morning.',rating:3.9,reviews:34,timeline:'2 hours',badge:'',tier:'free',initials:'BP'},
+    {id:'b4',projectId:'p2',contractorId:'c4',contractor:'Top Tier Roofing',amount:1850,description:'Full storm assessment, replace shingles, repair fascia, and apply 5-year sealant. Certified GAF installer.',rating:4.9,reviews:203,timeline:'3 days',badge:'verified',tier:'elite',initials:'TT'},
+    {id:'b5',projectId:'p2',contractorId:'c1',contractor:"Mike's Plumbing Co.",amount:2100,description:'Full service roof repair. We also do a complimentary gutter inspection.',rating:4.8,reviews:127,timeline:'1 week',badge:'verified',tier:'elite',initials:'MP'},
+    {id:'b6',projectId:'p4',contractorId:'c5',contractor:'Cool Air HVAC',amount:320,description:'Full tune-up on both units, new filters, refrigerant check, and 12-month service agreement included.',rating:4.7,reviews:156,timeline:'Tomorrow',badge:'verified',tier:'pro',initials:'CA'},
+    {id:'b7',projectId:'p5',contractorId:'c6',contractor:'Premier Tile Works',amount:4200,description:'Expert tile installation with 15 years experience. Includes waterproofing membrane, grout sealing, and 2-year workmanship warranty.',rating:4.9,reviews:88,timeline:'2 weeks',badge:'verified',tier:'elite',initials:'PT'},
+  ],
+  contractors:[
+    {id:'c1',name:"Mike's Plumbing Co.",trade:'Plumbing',tier:'elite',rating:4.8,reviews:127,jobs:89,revenue:42800,status:'active',joined:'2024-03-15',location:'Nashville, TN',badge:'verified',initials:'MP',bidsThisMonth:12},
+    {id:'c2',name:'Nashville Pipe Pros',trade:'Plumbing',tier:'pro',rating:4.6,reviews:89,jobs:61,revenue:28500,status:'active',joined:'2024-08-22',location:'Brentwood, TN',badge:'pro',initials:'NP',bidsThisMonth:8},
+    {id:'c3',name:'Budget Plumbing TN',trade:'Plumbing',tier:'free',rating:3.9,reviews:34,jobs:22,revenue:8900,status:'active',joined:'2025-01-10',location:'Nashville, TN',badge:'',initials:'BP',bidsThisMonth:5},
+    {id:'c4',name:'Top Tier Roofing',trade:'Roofing',tier:'elite',rating:4.9,reviews:203,jobs:142,revenue:198000,status:'active',joined:'2023-11-01',location:'Nashville, TN',badge:'verified',initials:'TT',bidsThisMonth:18},
+    {id:'c5',name:'Cool Air HVAC',trade:'HVAC',tier:'pro',rating:4.7,reviews:156,jobs:104,revenue:67000,status:'active',joined:'2024-05-14',location:'Franklin, TN',badge:'verified',initials:'CA',bidsThisMonth:14},
+    {id:'c6',name:'Premier Tile Works',trade:'Tile & Stone',tier:'elite',rating:4.9,reviews:88,jobs:57,revenue:112000,status:'active',joined:'2024-02-28',location:'Nashville, TN',badge:'verified',initials:'PT',bidsThisMonth:9},
+    {id:'c7',name:'Bright Spark Electric',trade:'Electrical',tier:'free',rating:0,reviews:0,jobs:0,revenue:0,status:'pending',joined:'2026-07-09',location:'Nashville, TN',badge:'',initials:'BS',bidsThisMonth:0},
+  ],
+  milestones:{
+    p4:[
+      {id:'m1',title:'Deposit Paid',desc:'Initial 30% deposit held in escrow',amount:96,status:'complete'},
+      {id:'m2',title:'On-Site Inspection',desc:'Technician arrives, assesses both units',amount:0,status:'complete'},
+      {id:'m3',title:'Work in Progress',desc:'Tune-up, filter replacement, refrigerant check',amount:0,status:'active'},
+      {id:'m4',title:'Final Payment Release',desc:'Homeowner approves and releases remaining balance',amount:224,status:'pending'},
+    ]
+  },
+  notifications:{
+    homeowner:[
+      {id:'n1',msg:'3 new bids on "Kitchen Sink Replacement"',time:'2h ago',read:false},
+      {id:'n2',msg:'HVAC job in progress — Cool Air HVAC is on-site',time:'4h ago',read:false},
+      {id:'n3',msg:'Fair market estimate for Deck project: $900–$1,400',time:'1d ago',read:true},
+    ],
+    contractor:[
+      {id:'cn1',msg:'2 new Plumbing projects in your service area',time:'1h ago',read:false},
+      {id:'cn2',msg:'Your bid on "Kitchen Sink" is under review',time:'3h ago',read:false},
+      {id:'cn3',msg:'Elite Tier renewal: 14 days remaining',time:'2d ago',read:true},
+    ]
+  }
+};
+
+class AppState {
+  constructor(){
+    this.data=this.load();
+    this.portal='landing';
+    this.view='dashboard';
+    this.selectedProject=null;
+    this.contractorFilter='all';
+  }
+  load(){
+    try{
+      const s=localStorage.getItem('homebid_v2');
+      if(s){const p=JSON.parse(s);return{...DEFAULT_DATA,...p,prices:{...DEFAULT_PRICES,...p.prices}};}
+    }catch(e){}
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+  save(){localStorage.setItem('homebid_v2',JSON.stringify(this.data));}
+  get prices(){return this.data.prices;}
+  get projects(){return this.data.projects;}
+  get bids(){return this.data.bids;}
+  get contractors(){return this.data.contractors;}
+  get milestones(){return this.data.milestones;}
+  updatePrice(k,v){this.data.prices[k]=parseFloat(v)||0;this.save();}
+  addProject(p){
+    p.id='p'+Date.now();p.bids=0;p.status='open';p.homeowner='John P.';p.posted=new Date().toISOString().split('T')[0];
+    this.data.projects.unshift(p);this.save();return p;
+  }
+  addBid(b){
+    b.id='b'+Date.now();this.data.bids.push(b);
+    const p=this.data.projects.find(x=>x.id===b.projectId);
+    if(p){p.bids++;p.status='bidding';}
+    this.save();
+  }
+  hireBid(bidId){
+    const b=this.data.bids.find(x=>x.id===bidId);
+    const p=this.data.projects.find(x=>x.id===b?.projectId);
+    if(p){p.status='hired';p.hiredBid=bidId;p.hiredContractor=b.contractor;}
+    this.save();
+  }
+  completeMilestone(projId,msId){
+    const ms=this.data.milestones[projId];
+    if(!ms)return;
+    const idx=ms.findIndex(m=>m.id===msId);
+    if(idx>=0){ms[idx].status='complete';if(idx+1<ms.length&&ms[idx+1].status==='pending')ms[idx+1].status='active';}
+    this.save();
+  }
+  markNotifRead(portal){
+    (this.data.notifications[portal]||[]).forEach(n=>n.read=true);
+    this.save();
+  }
+}
+const S=new AppState();
+
+// ════════════════════════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════════════════════════
+const fmt=n=>'$'+parseFloat(n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
+const fmtPct=n=>parseFloat(n).toFixed(1)+'%';
+function starHTML(r){
+  let s='';const f=Math.floor(r);
+  for(let i=0;i<f;i++)s+='★';
+  if(r%1>=.5)s+='½';
+  for(let i=Math.ceil(r);i<5;i++)s+='☆';
+  return `<span class="stars">${s}</span>`;
+}
+function toast(msg,type='success'){
+  const icons={success:'✓',error:'✕',warning:'⚠',info:'ℹ'};
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<span>${icons[type]||'ℹ'}</span><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(()=>el.style.opacity='0',3200);
+  setTimeout(()=>el.remove(),3600);
+}
+function tierTag(tier){
+  const map={elite:'<span class="tag tag-gold">⭐ Elite</span>',pro:'<span class="tag tag-blue">Pro</span>',free:'<span class="tag tag-gray">Free</span>'};
+  return map[tier]||'';
+}
+function catIcon(c){
+  const m={'Plumbing':'🔧','Roofing':'🏠','HVAC':'❄️','Carpentry':'🪵','Electrical':'⚡','General':'🔨','Landscaping':'🌿','Painting':'🎨','Tile & Stone':'🪨','Flooring':'🏗️'};
+  return m[c]||'🔧';
+}
+function statusBadge(s){
+  const m={open:'<span class="badge badge-open">● Open</span>',bidding:'<span class="badge badge-bidding">◎ Bidding</span>',hired:'<span class="badge badge-hired">✓ Hired</span>',completed:'<span class="badge badge-done">✔ Done</span>'};
+  return m[s]||s;
+}
+
+// Modal
+function showModal(html,wide=false){
+  closeModal();
+  const ov=document.createElement('div');
+  ov.className='modal-overlay';
+  ov.innerHTML=`<div class="modal" style="max-width:${wide?'780px':'600px'}">${html}</div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov)closeModal();});
+  document.getElementById('modalContainer').appendChild(ov);
+}
+function closeModal(){const ov=document.querySelector('.modal-overlay');if(ov)ov.remove();}
+
+// Navigate
+function navigate(portal,view='dashboard'){
+  S.portal=portal;S.view=view;S.selectedProject=null;render();
+}
+function setView(view,proj=null){
+  S.view=view;if(proj!==null)S.selectedProject=proj;render();
+}
+
+// ════════════════════════════════════════════════════════════
+// RENDER ENGINE
+// ════════════════════════════════════════════════════════════
+function render(){
+  const app=document.getElementById('app');
+  if(S.portal==='landing'){app.innerHTML=renderLanding();}
+  else{app.innerHTML=renderShell(S.portal,renderPortalContent());}
+  attachListeners();
+}
+
+// ════════════════════════════════════════════════════════════
+// LANDING
+// ════════════════════════════════════════════════════════════
+function renderLanding(){
+  return `<div class="landing">
+    <div class="landing-hero">
+      <div class="landing-logo">H</div>
+      <h1 class="landing-title">HomeBid <span>Exchange</span></h1>
+      <p class="landing-subtitle">Nashville's Premier Digital Home Repair Marketplace — Transparent Bidding. Trusted Contractors. Zero Guesswork.</p>
+      <div class="landing-stats">
+        <div class="lstat"><div class="lstat-num">847</div><div class="lstat-label">Vetted Contractors</div></div>
+        <div class="lstat"><div class="lstat-num">4,200+</div><div class="lstat-label">Jobs Completed</div></div>
+        <div class="lstat"><div class="lstat-num">$2.1M</div><div class="lstat-label">Homeowner Savings</div></div>
+        <div class="lstat"><div class="lstat-num">4.8★</div><div class="lstat-label">Platform Rating</div></div>
+      </div>
+    </div>
+    <div class="portal-cards">
+      <div class="portal-card" onclick="navigate('homeowner')">
+        <div class="pc-icon">🏡</div>
+        <div class="pc-title">Homeowner Portal</div>
+        <div class="pc-desc">Post repair projects, receive competitive bids, review vetted contractors, and manage jobs with secure escrow payments.</div>
+        <button class="pc-btn hw">Enter Homeowner Portal →</button>
+      </div>
+      <div class="portal-card" onclick="navigate('contractor')">
+        <div class="pc-icon">🔨</div>
+        <div class="pc-title">Contractor Portal</div>
+        <div class="pc-desc">Browse local projects, submit competitive bids, build your reputation, and grow your business with high-quality leads.</div>
+        <button class="pc-btn ct">Enter Contractor Portal →</button>
+      </div>
+      <div class="portal-card" onclick="navigate('admin')">
+        <div class="pc-icon">⚙️</div>
+        <div class="pc-title">Admin Control Center</div>
+        <div class="pc-desc">Manage all platform pricing, commission rates, subscription tiers, and operational controls in real time.</div>
+        <button class="pc-btn ad">Enter Admin Portal →</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+// PORTAL SHELL
+// ════════════════════════════════════════════════════════════
+function renderShell(portal,content){
+  const navItems={
+    homeowner:[
+      {id:'dashboard',icon:'📊',label:'Dashboard'},
+      {id:'post-project',icon:'➕',label:'Post a Project'},
+      {id:'my-projects',icon:'📋',label:'My Projects',badge:S.projects.filter(p=>p.status==='bidding').length||null},
+      {id:'active-jobs',icon:'🔧',label:'Active Jobs'},
+      {id:'account',icon:'👤',label:'My Account'},
+    ],
+    contractor:[
+      {id:'dashboard',icon:'📊',label:'Dashboard'},
+      {id:'browse',icon:'🔍',label:'Browse Projects',badge:S.projects.filter(p=>p.status==='open'||p.status==='bidding').length||null},
+      {id:'my-bids',icon:'💰',label:'My Bids'},
+      {id:'active-jobs',icon:'🔨',label:'Active Jobs'},
+      {id:'profile',icon:'👤',label:'Profile & Plan'},
+    ],
+    admin:[
+      {id:'dashboard',icon:'📊',label:'Platform Overview'},
+      {id:'prices',icon:'💵',label:'Price Management'},
+      {id:'contractors',icon:'👷',label:'Contractors'},
+      {id:'projects',icon:'📋',label:'All Projects'},
+      {id:'settings',icon:'⚙️',label:'Settings'},
+    ]
+  };
+  const userNames={homeowner:'John P.',contractor:"Mike's Plumbing",admin:'John (Owner)'};
+  const userInit={homeowner:'JP',contractor:'MP',admin:'JO'};
+  const notifCount=portal!=='admin'?(S.data.notifications[portal]||[]).filter(n=>!n.read).length:0;
+  const navBtns=navItems[portal].map(n=>`
+    <button class="sidebar-item ${S.view===n.id?'active':''}" onclick="setView('${n.id}')">
+      <span>${n.icon}</span><span>${n.label}</span>
+      ${n.badge?`<span class="sidebar-badge">${n.badge}</span>`:''}
+    </button>`).join('');
+  return `<div>
+    <div class="topbar">
+      <div class="topbar-brand" onclick="navigate('landing')">
+        <div class="brand-icon">H</div>
+        <div class="brand-name">HomeBid <span>Exchange</span></div>
+      </div>
+      <div class="topbar-nav">
+        <button onclick="navigate('homeowner')" class="${portal==='homeowner'?'active':''}">🏡 Homeowner</button>
+        <button onclick="navigate('contractor')" class="${portal==='contractor'?'active':''}">🔨 Contractor</button>
+        <button onclick="navigate('admin')" class="${portal==='admin'?'active':''}">⚙️ Admin</button>
+      </div>
+      <div class="topbar-user">
+        ${notifCount?`<span style="background:var(--red);color:white;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:700;cursor:pointer" onclick="markNotif('${portal}')">${notifCount} new</span>`:''}
+        <div class="avatar">${userInit[portal]}</div>
+        <span style="font-size:13px">${userNames[portal]}</span>
+      </div>
+    </div>
+    <div class="portal-layout">
+      <div class="sidebar">
+        <div style="padding:0 8px;margin-bottom:8px">
+          <div class="sidebar-label">Navigation</div>
+          ${navBtns}
+        </div>
+        <div style="padding:16px 16px 0;margin-top:auto">
+          <div style="background:rgba(201,168,76,.1);border-radius:8px;padding:12px;font-size:12px;color:rgba(255,255,255,.6)">
+            <div style="color:var(--gold);font-weight:700;margin-bottom:4px">HomeBid Exchange</div>
+            Nashville, TN · v1.0<br>© 2026 All rights reserved
+          </div>
+        </div>
+      </div>
+      <div class="main-content">${content}</div>
+    </div>
+  </div>`;
+}
+
+function markNotif(portal){S.markNotifRead(portal);render();toast('Notifications cleared');}
+
+// ════════════════════════════════════════════════════════════
+// PORTAL CONTENT ROUTER
+// ════════════════════════════════════════════════════════════
+function renderPortalContent(){
+  if(S.portal==='homeowner'){
+    switch(S.view){
+      case 'post-project': return renderHWPostProject();
+      case 'my-projects': return renderHWMyProjects();
+      case 'active-jobs': return renderHWActiveJobs();
+      case 'account': return renderHWAccount();
+      default: return renderHWDashboard();
+    }
+  }
+  if(S.portal==='contractor'){
+    switch(S.view){
+      case 'browse': return renderCTBrowse();
+      case 'my-bids': return renderCTMyBids();
+      case 'active-jobs': return renderCTActiveJobs();
+      case 'profile': return renderCTProfile();
+      default: return renderCTDashboard();
+    }
+  }
+  if(S.portal==='admin'){
+    switch(S.view){
+      case 'prices': return renderAdminPrices();
+      case 'contractors': return renderAdminContractors();
+      case 'projects': return renderAdminProjects();
+      case 'settings': return renderAdminSettings();
+      default: return renderAdminDashboard();
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// HOMEOWNER PORTAL
+// ════════════════════════════════════════════════════════════
+
+function renderHWDashboard(){
+  const notifs=S.data.notifications.homeowner;
+  const unread=notifs.filter(n=>!n.read);
+  const activeJobs=S.projects.filter(p=>p.status==='hired');
+  const biddingProjs=S.projects.filter(p=>p.status==='bidding');
+  const totalBids=S.bids.length;
+  return `
+  <div>
+    <div class="section-title">Good evening, John 👋</div>
+    <div class="section-sub">Welcome back to your HomeBid Exchange dashboard — Nashville, TN</div>
+    <div class="stats-grid">
+      <div class="stat-card navy">
+        <div class="stat-lbl">Active Projects</div>
+        <div class="stat-val">${S.projects.length}</div>
+        <div class="stat-chg">↑ 2 this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Bids Received</div>
+        <div class="stat-val">${totalBids}</div>
+        <div class="stat-chg">+3 today</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-lbl">Jobs In Progress</div>
+        <div class="stat-val">${activeJobs.length}</div>
+        <div class="stat-chg">On schedule</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-lbl">Escrow Held</div>
+        <div class="stat-val">$320</div>
+        <div class="stat-chg">Secured & safe</div>
+      </div>
+    </div>
+    ${unread.length?`<div class="alert alert-info">🔔 <span><strong>${unread.length} unread notification${unread.length>1?'s':''}</strong> — ${unread.map(n=>n.msg).join(' · ')}</span></div>`:''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header">
+          <div><div class="card-title">⚡ Quick Actions</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn btn-primary btn-block" onclick="setView('post-project')">➕ Post a New Project</button>
+          <button class="btn btn-outline btn-block" onclick="setView('my-projects')">📋 View My Projects & Bids</button>
+          <button class="btn btn-outline btn-block" onclick="setView('active-jobs')">🔧 Track Active Jobs</button>
+        </div>
+        <div style="margin-top:20px;padding:14px;background:rgba(201,168,76,.08);border-radius:8px;border:1px solid rgba(201,168,76,.2)">
+          <div style="font-size:13px;font-weight:700;color:var(--gold-dark);margin-bottom:6px">🏥 Home Health Report</div>
+          <div style="font-size:12px;color:var(--gray-500);margin-bottom:10px">AI-generated maintenance checklist &amp; cost estimates for your home</div>
+          <button class="btn btn-gold btn-sm" onclick="buyAddon('homeHealthReport')">Get Report — ${fmt(S.prices.homeHealthReport)}</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">🔔 Recent Notifications</div></div>
+        ${notifs.map(n=>`
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--gray-100)">
+            <div style="width:8px;height:8px;border-radius:50%;background:${n.read?'var(--gray-300)':'var(--blue)'};flex-shrink:0;margin-top:5px"></div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:${n.read?'400':'600'};color:var(--gray-700)">${n.msg}</div>
+              <div style="font-size:11px;color:var(--gray-500);margin-top:2px">${n.time}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📋 Recent Projects</div><button class="btn btn-outline btn-sm" onclick="setView('my-projects')">View All</button></div>
+      <div class="project-list">
+        ${S.projects.slice(0,3).map(p=>`
+        <div class="project-card ${p.status==='hired'?'job':''}" onclick="setView('my-projects')">
+          <div class="pc-header">
+            <div class="proj-title">${catIcon(p.category)} ${p.title}</div>
+            ${statusBadge(p.status)}
+          </div>
+          <div class="proj-meta">
+            <span class="proj-meta-item">💰 Budget: ${fmt(p.budget)}</span>
+            <span class="proj-meta-item">🏷️ ${p.category}</span>
+            <span class="proj-meta-item">📅 ${p.posted}</span>
+            <span class="proj-meta-item">💬 ${p.bids} bid${p.bids!==1?'s':''}</span>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderHWPostProject(){
+  return `
+  <div>
+    <div class="section-title">➕ Post a New Project</div>
+    <div class="section-sub">Describe your repair job — vetted Nashville contractors will bid within 48 hours</div>
+    <div class="alert alert-info">💡 <span><strong>Tip:</strong> The more detail you provide, the more accurate your bids will be. AI will suggest the fair market price range after posting.</span></div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Project Details</div><div class="card-sub">All fields required</div></div>
+      <div id="postProjectForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Project Title</label>
+            <input type="text" class="form-input" id="pp_title" placeholder="e.g. Kitchen Faucet Replacement">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Trade Category</label>
+            <select class="form-select" id="pp_category">
+              <option value="">-- Select Category --</option>
+              <option>Plumbing</option><option>Roofing</option><option>HVAC</option>
+              <option>Electrical</option><option>Carpentry</option><option>Tile & Stone</option>
+              <option>Landscaping</option><option>Painting</option><option>Flooring</option><option>General</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project Description</label>
+          <textarea class="form-textarea" id="pp_desc" placeholder="Describe the problem, what needs to be done, any relevant measurements, materials, or specifics you know. More detail = better bids." style="min-height:120px"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Your Budget Estimate</label>
+            <div class="price-wrap"><span class="sym">$</span><input type="number" class="form-input" id="pp_budget" placeholder="0.00"></div>
+            <div class="form-hint">Set a realistic ceiling. Contractors bid below or at this figure.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Desired Timeline</label>
+            <select class="form-select" id="pp_timeline">
+              <option>ASAP</option><option>Within 1 week</option><option>2 weeks</option>
+              <option>1 month</option><option>Flexible</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">ZIP Code</label>
+            <input type="text" class="form-input" id="pp_zip" placeholder="37201" maxlength="5">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Project Add-ons</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+                <input type="checkbox" id="pp_pm"> Project Manager Tracking (${fmt(S.prices.projectManager)})
+              </label>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:8px">
+          <button class="btn btn-primary btn-lg" onclick="submitProject()">🚀 Post Project — Get Bids</button>
+          <button class="btn btn-gray" onclick="setView('dashboard')">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📊 How HomeBid Bidding Works</div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px">
+        ${[['1','Post Your Project','Describe your job — free to post, always'],['2','Bids Arrive','3–7 contractors bid within 48 hours'],['3','Review & Hire','Compare bids, profiles, and reviews'],['4','Secure Escrow','Payment held safely until work is done'],['5','Job Complete','Release payment, leave a review']].map(([n,t,d])=>`
+          <div style="text-align:center;padding:16px;background:var(--gray-50);border-radius:10px">
+            <div style="width:36px;height:36px;background:var(--navy);color:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;margin:0 auto 10px">${n}</div>
+            <div style="font-size:13px;font-weight:700;color:var(--gray-900);margin-bottom:4px">${t}</div>
+            <div style="font-size:12px;color:var(--gray-500)">${d}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function submitProject(){
+  const title=document.getElementById('pp_title')?.value.trim();
+  const category=document.getElementById('pp_category')?.value;
+  const desc=document.getElementById('pp_desc')?.value.trim();
+  const budget=document.getElementById('pp_budget')?.value;
+  const timeline=document.getElementById('pp_timeline')?.value;
+  const zip=document.getElementById('pp_zip')?.value.trim();
+  if(!title||!category||!desc||!budget||!zip){toast('Please fill in all required fields','error');return;}
+  S.addProject({title,category,description:desc,budget:parseFloat(budget),timeline,location:`Nashville, TN ${zip}`});
+  toast('🎉 Project posted! Contractors are being notified.','success');
+  setView('my-projects');
+}
+
+function buyAddon(key){
+  const p=S.prices[key];
+  const names={homeHealthReport:'Home Health Report',projectManager:'Project Manager Add-on'};
+  toast(`✓ ${names[key]||key} purchased for ${fmt(p)}! Check your email.`,'success');
+}
+
+function renderHWMyProjects(){
+  const projects=S.projects;
+  const projectHtml=projects.map(p=>{
+    const projBids=S.bids.filter(b=>b.projectId===p.id);
+    return `
+    <div class="project-card ${p.status==='hired'?'job':''}">
+      <div class="pc-header">
+        <div>
+          <div class="proj-title">${catIcon(p.category)} ${p.title}</div>
+          <div class="proj-meta">
+            <span class="proj-meta-item">💰 ${fmt(p.budget)}</span>
+            <span class="proj-meta-item">📅 Posted ${p.posted}</span>
+            <span class="proj-meta-item">📍 ${p.location}</span>
+            <span class="proj-meta-item">⏱ ${p.timeline}</span>
+          </div>
+        </div>
+        ${statusBadge(p.status)}
+      </div>
+      <div style="font-size:13px;color:var(--gray-600);margin:8px 0;line-height:1.5">${p.description.substring(0,120)}...</div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
+        ${projBids.length?`<button class="btn btn-primary btn-sm" onclick="viewBids('${p.id}')">💬 View ${projBids.length} Bid${projBids.length!==1?'s':''}</button>`:'<span style="font-size:13px;color:var(--gray-500)">⏳ Waiting for bids...</span>'}
+        ${p.status==='hired'?`<button class="btn btn-green btn-sm" onclick="setView('active-jobs')">🔧 Track Job</button>`:''}
+        <button class="btn btn-gray btn-sm" onclick="editProject('${p.id}')">Edit</button>
+      </div>
+    </div>`;
+  }).join('');
+  return `
+  <div>
+    <div class="section-title">📋 My Projects</div>
+    <div class="section-sub">All your posted projects and incoming bids — Nashville, TN</div>
+    <div style="display:flex;gap:10px;margin-bottom:20px">
+      <button class="btn btn-primary" onclick="setView('post-project')">➕ Post New Project</button>
+    </div>
+    ${projects.length?`<div class="project-list">${projectHtml}</div>`:`
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">No projects yet</div>
+        <div class="empty-desc">Post your first home repair project and start receiving competitive bids from vetted Nashville contractors.</div>
+        <button class="btn btn-primary" onclick="setView('post-project')">Post Your First Project</button>
+      </div>`}
+  </div>`;
+}
+
+function viewBids(projectId){
+  const p=S.projects.find(x=>x.id===projectId);
+  const bids=S.bids.filter(b=>b.projectId===projectId).sort((a,b)=>a.amount-b.amount);
+  if(!bids.length){toast('No bids yet for this project','warning');return;}
+  const minBid=Math.min(...bids.map(b=>b.amount));
+  const maxBid=Math.max(...bids.map(b=>b.amount));
+  const bidCards=bids.map((b,i)=>`
+    <div class="bid-card ${i===0?'selected':''}">
+      <div class="bid-head">
+        <div class="bid-contractor">
+          <div class="bid-avatar">${b.initials}</div>
+          <div>
+            <div class="bid-name">${b.contractor} ${b.badge==='verified'?'<span class="tag tag-green" style="font-size:10px">✓ Verified</span>':b.badge==='pro'?'<span class="tag tag-blue" style="font-size:10px">Pro</span>':''}</div>
+            <div class="bid-rating">${starHTML(b.rating)} <span style="margin-left:4px">${b.rating} · ${b.reviews} reviews</span></div>
+            ${tierTag(b.tier)}
+          </div>
+        </div>
+        <div class="bid-right">
+          <div class="bid-amount">${fmt(b.amount)}</div>
+          <div style="font-size:12px;color:var(--gray-500);margin-top:2px">⏱ ${b.timeline}</div>
+          ${i===0?'<div style="font-size:11px;color:var(--green);font-weight:700;margin-top:4px">★ Lowest Bid</div>':''}
+        </div>
+      </div>
+      <div class="bid-desc">${b.description}</div>
+      <div class="bid-actions">
+        <button class="btn btn-green btn-sm" onclick="hireBidAction('${b.id}','${b.contractor}','${p.title}')">✓ Hire This Contractor</button>
+        <button class="btn btn-outline btn-sm" onclick="toast('Message sent to ${b.contractor}!','success')">💬 Message</button>
+        <button class="btn btn-gray btn-sm" onclick="toast('Contractor profile viewed','info')">View Profile</button>
+      </div>
+    </div>`).join('');
+  const range=bids.length>1?`<div style="background:var(--gray-50);border-radius:8px;padding:12px;margin-bottom:16px;font-size:13px"><strong>Bid Range:</strong> ${fmt(minBid)} – ${fmt(maxBid)} &nbsp;|&nbsp; <strong>Fair Market:</strong> ~${fmt(p.budget*0.9)}</div>`:'';
+  showModal(`
+    <div class="modal-head">
+      <div class="modal-title">💬 Bids for: ${p.title}</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    ${range}
+    <div class="bid-list">${bidCards}</div>
+    <div style="margin-top:16px;text-align:center;font-size:13px;color:var(--gray-500)">Sorted by lowest bid. Platform commission applied at hire.</div>
+  `,true);
+}
+
+function hireBidAction(bidId,contractor,projectTitle){
+  S.hireBid(bidId);
+  closeModal();
+  toast(`🎉 You hired ${contractor} for "${projectTitle}"! Escrow payment initiated.`,'success');
+  render();
+}
+
+function editProject(id){
+  toast('Project editing — coming in next release!','warning');
+}
+
+function renderHWActiveJobs(){
+  const activeProjects=S.projects.filter(p=>p.status==='hired');
+  if(!activeProjects.length){
+    return `<div>
+      <div class="section-title">🔧 Active Jobs</div>
+      <div class="empty-state">
+        <div class="empty-icon">🔧</div>
+        <div class="empty-title">No active jobs</div>
+        <div class="empty-desc">Once you hire a contractor, you can track your job milestones, payments, and progress right here.</div>
+        <button class="btn btn-primary" onclick="setView('my-projects')">View My Projects</button>
+      </div>
+    </div>`;
+  }
+  return `
+  <div>
+    <div class="section-title">🔧 Active Jobs</div>
+    <div class="section-sub">Real-time milestone tracking for your in-progress jobs</div>
+    ${activeProjects.map(p=>{
+      const ms=S.milestones[p.id]||[];
+      const completedMs=ms.filter(m=>m.status==='complete').length;
+      const pct=ms.length?Math.round(completedMs/ms.length*100):0;
+      const hiredBid=S.bids.find(b=>b.id===p.hiredBid)||S.bids.find(b=>b.projectId===p.id);
+      return `
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">${catIcon(p.category)} ${p.title}</div>
+            <div class="card-sub">Contractor: ${p.hiredContractor||hiredBid?.contractor||'Assigned'} · Budget: ${fmt(p.budget)}</div>
+          </div>
+          <span class="badge badge-hired">In Progress</span>
+        </div>
+        <div style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;font-weight:600">
+            <span>Job Progress</span><span>${pct}% Complete</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        ${ms.length?`
+        <div style="font-size:13px;font-weight:700;color:var(--gray-700);margin-bottom:8px">Milestones</div>
+        <div class="milestone-list">
+          ${ms.map(m=>`
+          <div class="milestone-item ${m.status==='complete'?'ms-complete':''}">
+            <div class="ms-dot ${m.status}">${m.status==='complete'?'✓':m.status==='active'?'●':'○'}</div>
+            <div class="ms-info">
+              <div class="ms-title">${m.title}</div>
+              <div class="ms-desc">${m.desc}</div>
+              ${m.status==='active'?`<button class="btn btn-green btn-sm" style="margin-top:8px" onclick="approveMs('${p.id}','${m.id}')">✓ Approve & Continue</button>`:''}
+            </div>
+            ${m.amount?`<div class="ms-amount">${fmt(m.amount)}</div>`:''}
+          </div>`).join('')}
+        </div>`:`<div style="color:var(--gray-500);font-size:13px">No milestone breakdown available for this job.</div>`}
+        <div style="margin-top:20px;display:flex;gap:10px">
+          <button class="btn btn-outline btn-sm" onclick="toast('Message sent to contractor!','success')">💬 Message Contractor</button>
+          <button class="btn btn-gold btn-sm" onclick="toast('Project Manager dashboard — premium feature enabled!','success')">📊 Project Manager</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function approveMs(projId,msId){
+  S.completeMilestone(projId,msId);
+  toast('✓ Milestone approved! Next phase unlocked.','success');
+  render();
+}
+
+function renderHWAccount(){
+  const p=S.prices;
+  return `
+  <div>
+    <div class="profile-banner">
+      <div class="profile-avatar-lg">JP</div>
+      <div class="profile-info">
+        <div class="profile-name">John Pruitt</div>
+        <div class="profile-role">Homeowner · Nashville, TN 37201</div>
+        <div class="profile-badges">
+          <span class="pbadge">✓ Verified Homeowner</span>
+          <span class="pbadge">📍 Nashville Metro</span>
+          <span class="pbadge gold">5 Projects Posted</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">Account Details</div></div>
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" value="John Pruitt"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" value="pruittsestates@hotmail.com"></div>
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-input" placeholder="+1 (615) 000-0000"></div>
+        <div class="form-group"><label class="form-label">Primary Address</label><input class="form-input" value="Nashville, TN 37201"></div>
+        <button class="btn btn-primary" onclick="toast('Account updated successfully!','success')">Save Changes</button>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">Homeowner Add-ons</div></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="padding:14px;background:var(--gray-50);border-radius:8px;border:1px solid var(--gray-200)">
+            <div style="font-weight:700;color:var(--gray-900);margin-bottom:4px">🏥 Home Health Report</div>
+            <div style="font-size:13px;color:var(--gray-500);margin-bottom:10px">AI-generated maintenance checklist &amp; cost estimates</div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:20px;font-weight:800;color:var(--navy)">${fmt(p.homeHealthReport)}</span>
+              <button class="btn btn-gold btn-sm" onclick="buyAddon('homeHealthReport')">Purchase</button>
+            </div>
+          </div>
+          <div style="padding:14px;background:var(--gray-50);border-radius:8px;border:1px solid var(--gray-200)">
+            <div style="font-weight:700;color:var(--gray-900);margin-bottom:4px">📊 Project Manager Add-on</div>
+            <div style="font-size:13px;color:var(--gray-500);margin-bottom:10px">Milestone tracking, docs, communication log — per project</div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:20px;font-weight:800;color:var(--navy)">${fmt(p.projectManager)}<span style="font-size:12px;font-weight:400;color:var(--gray-500)">/project</span></span>
+              <button class="btn btn-gold btn-sm" onclick="buyAddon('projectManager')">Add to Project</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+// CONTRACTOR PORTAL
+// ════════════════════════════════════════════════════════════
+
+function renderCTDashboard(){
+  const ct=S.contractors[0]||{name:'Mike Anderson',tier:'pro',rating:4.8,reviews:47,earnings:12400,activeBids:3,completedJobs:18,initials:'MA'};
+  const notifs=S.data.notifications.contractor;
+  const unread=notifs.filter(n=>!n.read);
+  return `
+  <div>
+    <div class="section-title">Good evening, ${ct.name.split(' ')[0]} 👷</div>
+    <div class="section-sub">Your HomeBid Exchange contractor dashboard — ${ct.location||'Nashville, TN'}</div>
+    <div class="stats-grid">
+      <div class="stat-card navy">
+        <div class="stat-lbl">Total Earnings</div>
+        <div class="stat-val">${fmt(ct.revenue||12400)}</div>
+        <div class="stat-chg">↑ 18% this month</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-lbl">Jobs Completed</div>
+        <div class="stat-val">${ct.jobs||18}</div>
+        <div class="stat-chg">+3 this month</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-lbl">Active Bids</div>
+        <div class="stat-val">${ct.bidsThisMonth||3}</div>
+        <div class="stat-chg">2 pending reply</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Your Rating</div>
+        <div class="stat-val">⭐ ${ct.rating||4.8}</div>
+        <div class="stat-chg">${ct.reviews||47} reviews</div>
+      </div>
+    </div>
+    ${unread.length?`<div class="alert alert-info">🔔 <strong>${unread.length} new notification${unread.length>1?'s':''}</strong> — ${unread.map(n=>n.msg).join(' · ')}</div>`:''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">⚡ Quick Actions</div></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn btn-primary btn-block" onclick="setView('browse')">🔍 Browse New Projects</button>
+          <button class="btn btn-outline btn-block" onclick="setView('my-bids')">📨 My Submitted Bids</button>
+          <button class="btn btn-outline btn-block" onclick="setView('active-jobs')">🔧 Active Jobs</button>
+          <button class="btn btn-outline btn-block" onclick="setView('profile')">👤 Edit Profile &amp; Tier</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">🔔 Recent Notifications</div></div>
+        ${notifs.map(n=>`
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--gray-100)">
+            <div style="width:8px;height:8px;border-radius:50%;background:${n.read?'var(--gray-300)':'var(--blue)'};flex-shrink:0;margin-top:5px"></div>
+            <div>
+              <div style="font-size:13px;font-weight:${n.read?'400':'600'};color:var(--gray-700)">${n.msg}</div>
+              <div style="font-size:11px;color:var(--gray-500);margin-top:2px">${n.time}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">💰 Recent Earnings</div></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${[['Kitchen Faucet Replacement','Completed','June 28','$320'],['Deck Staining','Completed','June 15','$680'],['HVAC Filter Replacement','Completed','June 3','$190'],['Bathroom Grout Repair','Completed','May 22','$410']].map(([j,s,d,a])=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--gray-50);border-radius:8px">
+            <div><div style="font-size:13px;font-weight:600">${j}</div><div style="font-size:12px;color:var(--gray-500)">${s} · ${d}</div></div>
+            <div style="font-size:15px;font-weight:800;color:var(--green)">${a}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderCTBrowse(){
+  const openProjects=S.projects.filter(p=>p.status==='bidding'||p.status==='open');
+  const ct=S.contractors[0]||{};
+  const myBidIds=S.bids.map(b=>b.projectId);
+  return `
+  <div>
+    <div class="section-title">🔍 Browse Projects</div>
+    <div class="section-sub">Open projects in your Nashville service area — bid on work that matches your skills</div>
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+      <select class="form-select" style="width:auto;min-width:160px" onchange="render()">
+        <option>All Categories</option>
+        <option>Plumbing</option><option>Roofing</option><option>HVAC</option>
+        <option>Electrical</option><option>Carpentry</option>
+      </select>
+      <select class="form-select" style="width:auto;min-width:140px">
+        <option>All Budgets</option>
+        <option>Under $500</option><option>$500–$1,000</option><option>Over $1,000</option>
+      </select>
+      <select class="form-select" style="width:auto;min-width:140px">
+        <option>All Timelines</option>
+        <option>ASAP</option><option>This Week</option><option>Flexible</option>
+      </select>
+    </div>
+    <div style="margin-bottom:12px;font-size:14px;color:var(--gray-600)">${openProjects.length} open project${openProjects.length!==1?'s':''} available in your area</div>
+    <div class="project-list">
+      ${openProjects.map(p=>{
+        const alreadyBid=myBidIds.includes(p.id);
+        return `
+        <div class="project-card">
+          <div class="pc-header">
+            <div>
+              <div class="proj-title">${catIcon(p.category)} ${p.title}</div>
+              <div class="proj-meta">
+                <span class="proj-meta-item">💰 Budget: <strong>${fmt(p.budget)}</strong></span>
+                <span class="proj-meta-item">⏱ ${p.timeline}</span>
+                <span class="proj-meta-item">📍 ${p.location}</span>
+                <span class="proj-meta-item">💬 ${p.bids} bid${p.bids!==1?'s':''} so far</span>
+              </div>
+            </div>
+            ${statusBadge(p.status)}
+          </div>
+          <div style="font-size:13px;color:var(--gray-600);margin:8px 0;line-height:1.5">${p.description}</div>
+          <div style="display:flex;gap:10px;margin-top:12px;align-items:center">
+            ${alreadyBid
+              ?'<span class="tag tag-blue">✓ Bid Submitted</span>'
+              :`<button class="btn btn-primary btn-sm" onclick="openBidModal('${p.id}','${p.title.replace(/'/g,"\\'")}',${p.budget})">💵 Submit a Bid</button>`
+            }
+            <div style="font-size:13px;color:var(--gray-500)">Your commission: <strong>${S.prices.commissionGold||10}%</strong> at hire</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    ${openProjects.length===0?`<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No open projects right now</div><div class="empty-desc">New projects are posted daily. Check back soon — or upgrade your plan to get notified first.</div></div>`:''}
+  </div>`;
+}
+
+function openBidModal(projectId,projectTitle,budget){
+  const ct=S.contractors[0]||{name:'Mike Anderson',tier:'pro'};
+  showModal(`
+    <div class="modal-head">
+      <div class="modal-title">💵 Submit a Bid</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div style="background:var(--gray-50);border-radius:8px;padding:12px;margin-bottom:16px">
+      <div style="font-weight:700;color:var(--gray-900)">${projectTitle}</div>
+      <div style="font-size:13px;color:var(--gray-500)">Homeowner budget: ${fmt(budget)}</div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Your Bid Amount</label>
+        <div class="price-wrap"><span class="sym">$</span><input type="number" class="form-input" id="bid_amount" placeholder="${Math.round(budget*0.88)}" max="${budget*1.05}"></div>
+        <div class="form-hint">Tip: Bids within 85–95% of budget win most often</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Estimated Timeline</label>
+        <select class="form-select" id="bid_timeline">
+          <option>1 day</option><option>2–3 days</option><option>1 week</option><option>2 weeks</option><option>1 month</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Bid Description</label>
+      <textarea class="form-textarea" id="bid_desc" placeholder="Describe your approach, materials you'll use, what's included in your price, your experience with this type of work..." style="min-height:110px"></textarea>
+    </div>
+    <div style="background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);border-radius:8px;padding:12px;margin-bottom:16px;font-size:13px">
+      <div style="color:var(--gold-dark);font-weight:700;margin-bottom:4px">💡 ${ct.tier==='pro'?'Pro':'Elite'} Tier Advantage</div>
+      <div style="color:var(--gray-600)">Your profile is highlighted to homeowners · <strong>${ct.tier==='pro'?S.prices.commissionGold||10:S.prices.commissionPlatinum||8}% commission</strong> at hire (vs 12% standard)</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary btn-lg" onclick="submitBid('${projectId}','${projectTitle.replace(/'/g,"\\'")}')">Submit Bid</button>
+      <button class="btn btn-gray" onclick="closeModal()">Cancel</button>
+    </div>
+  `,true);
+}
+
+function submitBid(projectId,projectTitle){
+  const amount=parseFloat(document.getElementById('bid_amount')?.value||0);
+  const timeline=document.getElementById('bid_timeline')?.value||'1 week';
+  const desc=document.getElementById('bid_desc')?.value?.trim()||'';
+  if(!amount||amount<=0){toast('Please enter a valid bid amount','error');return;}
+  if(!desc){toast('Please describe your approach','error');return;}
+  const ct=S.contractors[0]||{name:'Mike Anderson',tier:'pro',rating:4.8,reviews:47,initials:'MA',badge:'verified'};
+  S.addBid({projectId,contractor:ct.name,initials:ct.initials,amount,timeline,description:desc,rating:ct.rating,reviews:ct.reviews,tier:ct.tier,badge:ct.badge});
+  closeModal();
+  toast(`🎉 Bid submitted for "${projectTitle}"! Homeowner will respond within 48 hours.`,'success');
+  render();
+}
+
+function renderCTMyBids(){
+  const myBids=S.bids.filter(b=>b.contractor===(S.contractors[0]?.name||'Mike Anderson'));
+  return `
+  <div>
+    <div class="section-title">📨 My Submitted Bids</div>
+    <div class="section-sub">Track the status of every bid you've submitted on HomeBid Exchange</div>
+    ${myBids.length?`
+    <div class="bid-list">
+      ${myBids.map(b=>{
+        const p=S.projects.find(x=>x.id===b.projectId)||{title:'Project',status:'bidding',budget:0};
+        const isHired=p.hiredBid===b.id;
+        return `
+        <div class="bid-card ${isHired?'selected':''}">
+          <div class="bid-head">
+            <div>
+              <div class="bid-name">${catIcon(p.category||'General')} ${p.title}</div>
+              <div style="font-size:12px;color:var(--gray-500);margin-top:4px">Posted ${p.posted||'Recently'} · Budget: ${fmt(p.budget)}</div>
+            </div>
+            <div class="bid-right">
+              <div class="bid-amount">${fmt(b.amount)}</div>
+              ${isHired
+                ?'<span class="badge badge-hired" style="margin-top:6px">🎉 Hired!</span>'
+                :statusBadge(p.status==='bidding'?'bidding':'pending')}
+            </div>
+          </div>
+          <div class="bid-desc">${b.description}</div>
+          <div style="display:flex;gap:10px;margin-top:10px;font-size:13px;align-items:center">
+            <span>⏱ ${b.timeline}</span>
+            ${isHired?`<button class="btn btn-green btn-sm" onclick="setView('active-jobs')">View Active Job</button>`:''}
+            ${!isHired&&p.status==='bidding'?`<button class="btn btn-gray btn-sm" onclick="toast('Bid withdrawn','warning')">Withdraw Bid</button>`:''}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`:`
+    <div class="empty-state">
+      <div class="empty-icon">📨</div>
+      <div class="empty-title">No bids submitted yet</div>
+      <div class="empty-desc">Browse open projects and submit your first bid to start growing your business on HomeBid Exchange.</div>
+      <button class="btn btn-primary" onclick="setView('browse')">Browse Projects</button>
+    </div>`}
+  </div>`;
+}
+
+function renderCTActiveJobs(){
+  const hiredBids=S.bids.filter(b=>{
+    const p=S.projects.find(x=>x.id===b.projectId);
+    return p&&p.hiredBid===b.id;
+  });
+  if(!hiredBids.length){
+    return `<div>
+      <div class="section-title">🔧 Active Jobs</div>
+      <div class="empty-state">
+        <div class="empty-icon">🔧</div>
+        <div class="empty-title">No active jobs</div>
+        <div class="empty-desc">When a homeowner hires you, your active jobs appear here with milestone tracking, payment schedule, and communication tools.</div>
+        <button class="btn btn-primary" onclick="setView('browse')">Browse Projects</button>
+      </div>
+    </div>`;
+  }
+  return `
+  <div>
+    <div class="section-title">🔧 Active Jobs</div>
+    <div class="section-sub">Your current jobs — update milestones to unlock escrow payments</div>
+    ${hiredBids.map(b=>{
+      const p=S.projects.find(x=>x.id===b.projectId)||{title:'Job',category:'General'};
+      const ms=S.milestones[p.id]||[];
+      const done=ms.filter(m=>m.status==='complete').length;
+      const pct=ms.length?Math.round(done/ms.length*100):0;
+      return `
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">${catIcon(p.category)} ${p.title}</div>
+            <div class="card-sub">Contract: ${fmt(b.amount)} · Timeline: ${b.timeline}</div>
+          </div>
+          <span class="badge badge-hired">In Progress</span>
+        </div>
+        <div style="margin-bottom:16px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;font-weight:600"><span>Progress</span><span>${pct}% Complete</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div style="background:rgba(201,168,76,.08);border-radius:8px;padding:12px;margin-bottom:16px">
+          <div style="font-size:13px;font-weight:700;color:var(--gold-dark)">💰 Escrow Status</div>
+          <div style="font-size:12px;color:var(--gray-600);margin-top:4px">Full payment ${fmt(b.amount)} held securely · Released per milestone approval</div>
+        </div>
+        ${ms.length?`<div class="milestone-list">
+          ${ms.map(m=>`
+          <div class="milestone-item ${m.status==='complete'?'ms-complete':''}">
+            <div class="ms-dot ${m.status}">${m.status==='complete'?'✓':m.status==='active'?'●':'○'}</div>
+            <div class="ms-info">
+              <div class="ms-title">${m.title}</div>
+              <div class="ms-desc">${m.desc}</div>
+              ${m.status==='active'?`<button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="toast('Milestone update sent to homeowner for approval!','success')">📤 Mark Complete</button>`:''}
+            </div>
+            ${m.amount?`<div class="ms-amount">${fmt(m.amount)}</div>`:''}
+          </div>`).join('')}
+        </div>`:''}
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <button class="btn btn-outline btn-sm" onclick="toast('Message sent to homeowner!','success')">💬 Message Homeowner</button>
+          <button class="btn btn-gray btn-sm" onclick="toast('Change order submitted for review!','info')">📝 Request Change Order</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderCTProfile(){
+  const ct=S.contractors[0]||{name:'Mike Anderson',tier:'pro',rating:4.8,reviews:47,earnings:12400,initials:'MA'};
+  const p=S.prices;
+  const tiers=[
+    {key:'Free',priceKey:'subscriptionFree',comm:'commissionStandard',label:'Standard',features:['List on platform','Up to 10 bids/month','Standard commission','Basic profile'],color:'var(--gray-200)',textColor:'var(--gray-700)'},
+    {key:'Pro',priceKey:'subscriptionPro',comm:'commissionGold',label:'Pro',features:['Priority placement in search','Unlimited bids','Reduced commission','Pro badge + profile highlight','Featured in homeowner emails'],color:'var(--blue)',textColor:'#fff'},
+    {key:'Elite',priceKey:'subscriptionPlatinum',comm:'commissionPlatinum',label:'Elite',features:['Top placement guaranteed','Unlimited bids','Lowest commission rate','Elite badge + gold border','Direct lead notifications','Dedicated account manager'],color:'var(--gold)',textColor:'var(--navy)'}
+  ];
+  return `
+  <div>
+    <div class="profile-banner">
+      <div class="profile-avatar-lg">${ct.initials}</div>
+      <div class="profile-info">
+        <div class="profile-name">${ct.name}</div>
+        <div class="profile-role">${ct.trade||'General Contractor'} · ${ct.location||'Nashville, TN'}</div>
+        <div class="profile-badges">
+          ${tierTag(ct.tier)}
+          <span class="pbadge">⭐ ${ct.rating} Rating</span>
+          <span class="pbadge">${ct.reviews} Reviews</span>
+          <span class="pbadge">✓ Background Checked</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">Profile Details</div></div>
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" value="${ct.name}"></div>
+        <div class="form-group"><label class="form-label">Business / DBA Name</label><input class="form-input" value="${ct.company||ct.name+' LLC'}"></div>
+        <div class="form-group"><label class="form-label">Primary Trade Category</label>
+          <select class="form-select"><option>${ct.trade||'General Contractor'}</option><option>Plumbing</option><option>Roofing</option><option>HVAC</option><option>Electrical</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Bio / Pitch</label>
+          <textarea class="form-textarea" style="min-height:90px">${ct.bio||'Experienced contractor with 10+ years serving Nashville homeowners. Licensed, insured, and satisfaction guaranteed on every job.'}</textarea>
+        </div>
+        <button class="btn btn-primary" onclick="toast('Profile saved!','success')">Save Profile</button>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">Verifications &amp; Badges</div></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${[['✓ License Verified','State TN License #12345','var(--green)'],['✓ Background Checked','Completed via Checkr','var(--green)'],['✓ Insurance on File','Liability + Workers Comp','var(--green)'],['○ BBB Accredited','Not yet verified','var(--gray-400)']].map(([t,s,c])=>`
+            <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--gray-50);border-radius:8px">
+              <div style="color:${c};font-weight:700;font-size:14px;width:20px">${t.split(' ')[0]}</div>
+              <div><div style="font-size:13px;font-weight:600">${t.replace(t.split(' ')[0]+' ','')}</div><div style="font-size:12px;color:var(--gray-500)">${s}</div></div>
+            </div>`).join('')}
+        </div>
+        <div style="margin-top:16px">
+          <button class="btn btn-outline btn-sm" onclick="toast('Background check initiated — ${fmt(p.backgroundCheck)} charged','info')">Order Background Check (${fmt(p.backgroundCheck)})</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Subscription Tiers</div><div class="card-sub">Choose the plan that fits your business — prices set by platform admin</div></div>
+      <div class="tier-grid">
+        ${tiers.map(t=>{
+          const isCurrent=ct.tier?.toLowerCase()===t.key.toLowerCase();
+          return `
+          <div class="tier-card ${isCurrent?'current':''}" style="border-color:${isCurrent?t.color:'var(--gray-200)'}">
+            <div class="tier-head" style="background:${t.color};color:${t.textColor}">
+              <div class="tier-name">${t.key}</div>
+              <div class="tier-price">${t.priceKey?fmt(p[t.priceKey]):'Free'}<span style="font-size:13px;opacity:.8">/mo</span></div>
+              <div style="font-size:12px;opacity:.8;margin-top:4px">Commission: ${p[t.comm]}%</div>
+            </div>
+            <div class="tier-features">
+              ${t.features.map(f=>`<div class="tier-feat">✓ ${f}</div>`).join('')}
+            </div>
+            <button class="btn ${isCurrent?'btn-gray':'btn-primary'} btn-block" style="margin-top:12px" onclick="${isCurrent?`toast('You are already on ${t.key} tier','info')`:`upgradeTier('${t.key}')`}">${isCurrent?'Current Plan':'Upgrade to '+t.key}</button>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function upgradeTier(tier){
+  const ct=S.contractors[0];
+  if(ct){ct.tier=tier.toLowerCase();S.save();}
+  const priceMap={Free:S.prices.subscriptionFree,Pro:S.prices.subscriptionPro,Elite:S.prices.subscriptionPlatinum};
+  toast(`🎉 Upgraded to ${tier} tier! ${priceMap[tier]>0?`${fmt(priceMap[tier])}/mo billed to your card.`:'Free plan activated.'}`, 'success');
+  render();
+}
+
+// ════════════════════════════════════════════════════════════
+// ADMIN PORTAL
+// ════════════════════════════════════════════════════════════
+
+function renderAdminDashboard(){
+  const totalProjects=S.projects.length;
+  const activeProjects=S.projects.filter(p=>p.status!=='complete').length;
+  const totalContractors=S.contractors.length;
+  const totalBids=S.bids.length;
+  const totalGMV=S.bids.reduce((a,b)=>a+b.amount,0);
+  const commRev=S.projects.filter(p=>p.hiredBid).reduce((a,p)=>{
+    const b=S.bids.find(x=>x.id===p.hiredBid);
+    if(!b)return a;
+    const rate=b.tier==='pro'?(S.prices.commissionGold/100):b.tier==='elite'?(S.prices.commissionPlatinum/100):(S.prices.commissionStandard/100);
+    return a+b.amount*rate;
+  },0);
+  const subRev=S.contractors.filter(c=>c.tier==='pro').length*S.prices.subscriptionPro+S.contractors.filter(c=>c.tier==='elite').length*S.prices.subscriptionPlatinum;
+  const months=['Jan','Feb','Mar','Apr','May','Jun'];
+  const gmvData=[28400,31200,29800,38600,42100,totalGMV];
+  const maxGMV=Math.max(...gmvData);
+  return `
+  <div>
+    <div class="section-title">⚙️ Admin Dashboard</div>
+    <div class="section-sub">HomeBid Exchange platform-wide analytics — real-time overview</div>
+    <div class="stats-grid">
+      <div class="stat-card navy">
+        <div class="stat-lbl">Total GMV</div>
+        <div class="stat-val">${fmt(totalGMV)}</div>
+        <div class="stat-chg">Gross marketplace volume</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-lbl">Commission Revenue</div>
+        <div class="stat-val">${fmt(commRev)}</div>
+        <div class="stat-chg">From hired bids</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-lbl">Subscription Revenue</div>
+        <div class="stat-val">${fmt(subRev)}/mo</div>
+        <div class="stat-chg">Recurring MRR</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Total Revenue Est.</div>
+        <div class="stat-val">${fmt(commRev+subRev)}</div>
+        <div class="stat-chg">Commission + Subscriptions</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+      <div class="stat-card" style="text-align:left;display:flex;flex-direction:column">
+        <div class="stat-lbl" style="margin-bottom:8px">Projects</div>
+        <table style="width:100%;font-size:13px">
+          <tr><td style="padding:4px 0;color:var(--gray-600)">Total Projects</td><td style="text-align:right;font-weight:700">${totalProjects}</td></tr>
+          <tr><td style="padding:4px 0;color:var(--gray-600)">Active / Bidding</td><td style="text-align:right;font-weight:700">${activeProjects}</td></tr>
+          <tr><td style="padding:4px 0;color:var(--gray-600)">Completed</td><td style="text-align:right;font-weight:700">${totalProjects-activeProjects}</td></tr>
+          <tr><td style="padding:4px 0;color:var(--gray-600)">Total Bids</td><td style="text-align:right;font-weight:700">${totalBids}</td></tr>
+          <tr><td style="padding:4px 0;color:var(--gray-600)">Avg Bids/Project</td><td style="text-align:right;font-weight:700">${totalProjects?(totalBids/totalProjects).toFixed(1):'0'}</td></tr>
+        </table>
+      </div>
+      <div class="stat-card" style="text-align:left;display:flex;flex-direction:column">
+        <div class="stat-lbl" style="margin-bottom:8px">Contractors</div>
+        <table style="width:100%;font-size:13px">
+          <tr><td style="padding:4px 0;color:var(--gray-600)">Total Contractors</td><td style="text-align:right;font-weight:700">${totalContractors}</td></tr>
+          <tr><td style="padding:4px 0;color:var(--gray-600)">Free Tier</td><td style="text-align:right;font-weight:700">${S.contractors.filter(c=>c.tier==='free').length}</td></tr>
+          <tr><td style="padding:4px 0;color:var(--gray-600)">Pro Tier</td><td style="text-align:right;font-weight:700">${S.contractors.filter(c=>c.tier==='pro').length}</td></tr>
+          <tr><td style="padding:4px 0;color:var(--gray-600)">Elite Tier</td><td style="text-align:right;font-weight:700">${S.contractors.filter(c=>c.tier==='elite').length}</td></tr>
+          <tr><td style="padding:4px 0;color:var(--gray-600)">Pending Approval</td><td style="text-align:right;font-weight:700">${S.contractors.filter(c=>c.status==='pending').length}</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📈 GMV Trend (Last 6 Months)</div></div>
+      <div style="display:flex;align-items:flex-end;gap:12px;height:140px;padding:10px 0">
+        ${months.map((m,i)=>{
+          const val=gmvData[i];
+          const h=Math.round((val/maxGMV)*110);
+          const isLast=i===months.length-1;
+          return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="font-size:11px;font-weight:700;color:${isLast?'var(--navy)':'var(--gray-600)'}">${fmt(val).replace('$','$').replace('.00','')}</div>
+            <div style="width:100%;height:${h}px;background:${isLast?'var(--navy)':'var(--blue)'};border-radius:4px 4px 0 0;opacity:${isLast?'1':'0.65'}"></div>
+            <div style="font-size:11px;color:var(--gray-500)">${m}${isLast?' ★':''}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">⚡ Quick Actions</div></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn btn-primary btn-block" onclick="setView('prices')">💰 Manage Prices &amp; Commissions</button>
+          <button class="btn btn-outline btn-block" onclick="setView('contractors')">👷 Review Contractors</button>
+          <button class="btn btn-outline btn-block" onclick="setView('projects')">🏠 Review Projects</button>
+          <button class="btn btn-outline btn-block" onclick="setView('settings')">⚙️ Platform Settings</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">🔔 Platform Alerts</div></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${S.contractors.filter(c=>c.status==='pending').map(c=>`
+            <div class="alert alert-warning" style="margin-bottom:0;padding:10px 12px;font-size:13px">
+              ⏳ New contractor pending approval: <strong>${c.name}</strong>
+              <button class="btn btn-primary btn-sm" style="margin-left:8px" onclick="approveContractor('${c.id}')">Approve</button>
+            </div>`).join('')}
+          <div class="alert alert-info" style="margin-bottom:0;padding:10px 12px;font-size:13px">📊 Platform commission avg: <strong>${((S.prices.commissionStandard+S.prices.commissionGold+S.prices.commissionPlatinum)/3).toFixed(1)}%</strong></div>
+          <div class="alert alert-success" style="margin-bottom:0;padding:10px 12px;font-size:13px">✅ All systems operational · Payment processor online</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function approveContractor(id){
+  const ct=S.contractors.find(c=>c.id===id);
+  if(ct){ct.status='active';S.save();}
+  toast(`✅ Contractor approved! They can now bid on projects.`,'success');
+  render();
+}
+
+function renderAdminPrices(){
+  const p=S.prices;
+  const sections=[
+    {
+      title:'💰 Commission Rates',
+      icon:'💰',
+      desc:'Percentage of job value charged to contractor at time of hire. Adjust to compete with market rates.',
+      fields:[
+        {key:'commissionStandard',label:'Standard (Free Tier) Commission',type:'pct',hint:'Applied when free-tier contractor is hired'},
+        {key:'commissionGold',label:'Pro Tier Commission',type:'pct',hint:'Applied when Pro-tier contractor is hired'},
+        {key:'commissionPlatinum',label:'Elite Tier Commission',type:'pct',hint:'Applied when Elite-tier contractor is hired'},
+      ]
+    },
+    {
+      title:'🏷 Subscription Plans',
+      icon:'🏷',
+      desc:'Monthly subscription fees for contractor tiers. Free tier must remain $0.',
+      fields:[
+        {key:'subscriptionFree',label:'Free Tier Monthly Fee',type:'dollar',hint:'Must remain $0 — free to attract contractors'},
+        {key:'subscriptionPro',label:'Pro Tier Monthly Fee',type:'dollar',hint:'Mid-range plan for growing contractors'},
+        {key:'subscriptionPlatinum',label:'Elite Tier Monthly Fee',type:'dollar',hint:'Premium plan for top earners'},
+      ]
+    },
+    {
+      title:'🏠 Homeowner Add-Ons',
+      icon:'🏠',
+      desc:'Optional services homeowners can purchase when posting projects.',
+      fields:[
+        {key:'homeHealthReport',label:'Home Health Report',type:'dollar',hint:'Comprehensive property assessment add-on'},
+        {key:'projectManager',label:'Project Manager Add-On',type:'dollar',hint:'Dedicated PM for larger projects'},
+        {key:'onboardingFee',label:'Homeowner Onboarding Fee',type:'dollar',hint:'One-time verification fee'},
+      ]
+    },
+    {
+      title:'📢 Contractor Boosts',
+      icon:'📢',
+      desc:'Paid listing enhancements contractors can purchase to stand out.',
+      fields:[
+        {key:'sponsoredListing',label:'Sponsored Listing (per bid)',type:'dollar',hint:'Appears at top of homeowner\'s bid list'},
+        {key:'categorySponsorship',label:'Category Sponsorship (per month)',type:'dollar',hint:'Featured in category browse section'},
+        {key:'urgentBoost',label:'Urgent Project Boost',type:'dollar',hint:'Priority notification for urgent projects'},
+      ]
+    },
+    {
+      title:'🛡 Verification &amp; Protection',
+      icon:'🛡',
+      desc:'Fees for contractor verification services and homeowner protection plans.',
+      fields:[
+        {key:'backgroundCheck',label:'Background Check Fee',type:'dollar',hint:'One-time via third-party Checkr integration'},
+        {key:'licenseVerification',label:'License Verification Fee',type:'dollar',hint:'State license check — often free'},
+        {key:'disputeMediation',label:'Dispute Mediation Fee',type:'dollar',hint:'Per-dispute admin mediation cost'},
+        {key:'inspectionFee',label:'Pre-Work Inspection Fee',type:'dollar',hint:'Optional pre-job site inspection'},
+        {key:'warrantyProtection',label:'Warranty Protection Plan',type:'dollar',hint:'Homeowner 90-day workmanship guarantee'},
+      ]
+    }
+  ];
+  return `
+  <div>
+    <div class="section-title">💰 Price Management</div>
+    <div class="section-sub">All prices set here instantly propagate throughout the platform — homeowner portals, contractor tier cards, and fee displays update in real time.</div>
+    <div class="alert alert-warning">⚠️ <strong>Live changes:</strong> Updating a price affects all active contractor subscriptions and future homeowner purchases immediately. Current in-progress jobs honor original contracted amounts.</div>
+    ${sections.map(sec=>`
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">${sec.title}</div>
+          <div class="card-sub">${sec.desc}</div>
+        </div>
+      </div>
+      <div class="admin-price-grid">
+        ${sec.fields.map(f=>`
+          <div class="price-row">
+            <div class="price-row-info">
+              <div class="price-row-label">${f.label}</div>
+              <div class="price-row-hint">${f.hint}</div>
+            </div>
+            <div class="price-row-control">
+              ${f.type==='pct'?`
+                <div class="price-wrap">
+                  <input type="number" class="form-input price-input" id="price_${f.key}" value="${p[f.key]}" min="0" max="50" step="0.5" onchange="savePrice('${f.key}',this.value,'pct')">
+                  <span class="sym-right">%</span>
+                </div>
+              `:`
+                <div class="price-wrap">
+                  <span class="sym">$</span>
+                  <input type="number" class="form-input price-input" id="price_${f.key}" value="${p[f.key]}" min="0" step="0.01" onchange="savePrice('${f.key}',this.value,'dollar')">
+                </div>
+              `}
+              <div class="price-saved" id="saved_${f.key}" style="display:none;color:var(--green);font-size:12px;margin-top:4px">✓ Saved</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('')}
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <button class="btn btn-primary btn-lg" onclick="saveAllPrices()">💾 Save All Price Changes</button>
+      <button class="btn btn-gray" onclick="resetPrices()">↩ Reset to Defaults</button>
+    </div>
+  </div>`;
+}
+
+function savePrice(key,val,type){
+  const num=parseFloat(val);
+  if(isNaN(num)||num<0){toast('Invalid value — must be a positive number','error');return;}
+  S.updatePrice(key,num);
+  const el=document.getElementById('saved_'+key);
+  if(el){el.style.display='block';setTimeout(()=>el.style.display='none',2200);}
+}
+
+function saveAllPrices(){
+  const inputs=document.querySelectorAll('[id^="price_"]');
+  inputs.forEach(input=>{
+    const key=input.id.replace('price_','');
+    const num=parseFloat(input.value);
+    if(!isNaN(num)&&num>=0)S.updatePrice(key,num);
+  });
+  toast('✅ All prices saved and propagated across the platform!','success');
+}
+
+function resetPrices(){
+  if(!confirm('Reset all prices to default values?'))return;
+  const def={commissionStandard:12,commissionGold:10,commissionPlatinum:8,subscriptionFree:0,subscriptionPro:49,subscriptionPlatinum:129,homeHealthReport:19.99,projectManager:9.99,onboardingFee:39,sponsoredListing:99,categorySponsorship:299,urgentBoost:29,backgroundCheck:39,licenseVerification:0,disputeMediation:49,inspectionFee:19,warrantyProtection:29.99};
+  Object.entries(def).forEach(([k,v])=>S.updatePrice(k,v));
+  toast('Prices reset to defaults','info');
+  render();
+}
+
+function renderAdminContractors(){
+  const cts=S.contractors;
+  return `
+  <div>
+    <div class="section-title">👷 Contractor Management</div>
+    <div class="section-sub">Review, approve, and manage all registered contractors on the platform</div>
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+      <select class="form-select" style="width:auto"><option>All Statuses</option><option>Active</option><option>Pending</option><option>Suspended</option></select>
+      <select class="form-select" style="width:auto"><option>All Tiers</option><option>Free</option><option>Pro</option><option>Elite</option></select>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Contractor</th><th>Tier</th><th>Status</th><th>Rating</th><th>Jobs</th><th>Earnings</th><th>Since</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${cts.map(c=>`
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="avatar-sm">${c.initials}</div>
+                  <div>
+                    <div style="font-weight:700;font-size:13px">${c.name}</div>
+                    <div style="font-size:12px;color:var(--gray-500)">${c.trade}</div>
+                  </div>
+                </div>
+              </td>
+              <td>${tierTag(c.tier)}</td>
+              <td>${c.status==='active'?'<span class="badge badge-active">Active</span>':'<span class="badge badge-pending">Pending</span>'}</td>
+              <td><span style="font-weight:700">⭐ ${c.rating}</span> <span style="font-size:12px;color:var(--gray-500)">(${c.reviews})</span></td>
+              <td style="font-weight:700">${c.jobs}</td>
+              <td style="font-weight:700;color:var(--green)">${fmt(c.earnings)}</td>
+              <td style="font-size:12px;color:var(--gray-500)">${c.joined||'2024'}</td>
+              <td>
+                <div style="display:flex;gap:6px">
+                  ${c.status==='pending'?`<button class="btn btn-green btn-sm" onclick="approveContractor('${c.id}')">Approve</button>`:''}
+                  <button class="btn btn-gray btn-sm" onclick="toast('Contractor profile opened','info')">View</button>
+                  <button class="btn btn-gray btn-sm" onclick="toast('Suspension requires additional confirmation.','warning')">Suspend</button>
+                </div>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderAdminProjects(){
+  const projects=S.projects;
+  return `
+  <div>
+    <div class="section-title">🏠 Project Management</div>
+    <div class="section-sub">All projects across the HomeBid Exchange platform — monitor status and take action</div>
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+      <select class="form-select" style="width:auto"><option>All Categories</option><option>Plumbing</option><option>Roofing</option><option>HVAC</option><option>Electrical</option></select>
+      <select class="form-select" style="width:auto"><option>All Statuses</option><option>Bidding</option><option>Hired</option><option>In Progress</option><option>Completed</option></select>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Project</th><th>Category</th><th>Budget</th><th>Bids</th><th>Status</th><th>Location</th><th>Posted</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${projects.map(p=>`
+            <tr>
+              <td>
+                <div style="font-weight:700;font-size:13px;max-width:200px">${p.title}</div>
+                <div style="font-size:12px;color:var(--gray-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px">${p.description?.slice(0,55)||''}…</div>
+              </td>
+              <td><span style="font-size:13px">${catIcon(p.category)} ${p.category}</span></td>
+              <td style="font-weight:700">${fmt(p.budget)}</td>
+              <td style="font-weight:700;text-align:center">${p.bids||0}</td>
+              <td>${statusBadge(p.status)}</td>
+              <td style="font-size:13px;color:var(--gray-600)">${p.location||'Nashville, TN'}</td>
+              <td style="font-size:12px;color:var(--gray-500)">${p.posted||'Recently'}</td>
+              <td>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-gray btn-sm" onclick="toast('Project details: ${p.title.replace(/'/g,'').slice(0,20)}','info')">View</button>
+                  ${p.status==='bidding'?`<button class="btn btn-gray btn-sm" onclick="toast('Project flagged for review.','warning')">Flag</button>`:''}
+                </div>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderAdminSettings(){
+  const p=S.prices;
+  return `
+  <div>
+    <div class="section-title">⚙️ Platform Settings</div>
+    <div class="section-sub">Configure platform-wide behavior, branding, and operational parameters</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">🎨 Branding</div></div>
+        <div class="form-group"><label class="form-label">Platform Name</label><input class="form-input" value="HomeBid Exchange"></div>
+        <div class="form-group"><label class="form-label">Tagline</label><input class="form-input" value="Where Home Repair Gets Done Right"></div>
+        <div class="form-group"><label class="form-label">Support Email</label><input class="form-input" value="support@homebidexchange.com"></div>
+        <div class="form-group"><label class="form-label">Primary Color</label><input type="color" value="#0d2b45" style="width:100%;height:40px;border:none;border-radius:8px;cursor:pointer"></div>
+        <button class="btn btn-primary" onclick="toast('Branding settings saved!','success')">Save Branding</button>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">🔧 Operational Controls</div></div>
+        <div class="form-group">
+          <label class="form-label">Max Bids Per Project</label>
+          <input type="number" class="form-input" value="10">
+          <div class="form-hint">Caps the number of contractor bids per project</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bid Window (Days)</label>
+          <input type="number" class="form-input" value="7">
+          <div class="form-hint">How long projects remain open for bidding</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Escrow Release (Days after milestone)</label>
+          <input type="number" class="form-input" value="3">
+          <div class="form-hint">Payment hold period after milestone approval</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dispute Window (Days)</label>
+          <input type="number" class="form-input" value="14">
+        </div>
+        <button class="btn btn-primary" onclick="toast('Operational settings saved!','success')">Save Settings</button>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">📧 Notifications</div></div>
+        ${[['New project posted → contractors','Enabled'],['Bid received → homeowner','Enabled'],['Contractor hired → both parties','Enabled'],['Milestone approved → contractor','Enabled'],['Dispute raised → admin','Enabled'],['Weekly digest → all users','Disabled']].map(([l,s])=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--gray-100)">
+            <div style="font-size:13px;color:var(--gray-700)">${l}</div>
+            <div class="toggle ${s==='Enabled'?'on':''}" onclick="this.classList.toggle('on');toast('Notification setting updated','info')" style="width:40px;height:22px;border-radius:11px;background:${s==='Enabled'?'var(--green)':'var(--gray-300)'};cursor:pointer;transition:.2s"></div>
+          </div>`).join('')}
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-header"><div class="card-title">📊 Revenue Summary</div></div>
+        <table style="width:100%;font-size:13px">
+          <tr style="background:var(--gray-50)"><th style="padding:8px;text-align:left">Revenue Stream</th><th style="padding:8px;text-align:right">Rate</th></tr>
+          <tr><td style="padding:8px;color:var(--gray-600)">Standard Commission</td><td style="padding:8px;text-align:right;font-weight:700">${p.commissionStandard}%</td></tr>
+          <tr><td style="padding:8px;color:var(--gray-600)">Pro Commission</td><td style="padding:8px;text-align:right;font-weight:700">${p.commissionGold}%</td></tr>
+          <tr><td style="padding:8px;color:var(--gray-600)">Elite Commission</td><td style="padding:8px;text-align:right;font-weight:700">${p.commissionPlatinum}%</td></tr>
+          <tr style="background:var(--gray-50)"><td style="padding:8px;color:var(--gray-600)">Pro Subscription</td><td style="padding:8px;text-align:right;font-weight:700">${fmt(p.subscriptionPro)}/mo</td></tr>
+          <tr><td style="padding:8px;color:var(--gray-600)">Elite Subscription</td><td style="padding:8px;text-align:right;font-weight:700">${fmt(p.subscriptionPlatinum)}/mo</td></tr>
+          <tr style="background:var(--gray-50)"><td style="padding:8px;color:var(--gray-600)">Home Health Report</td><td style="padding:8px;text-align:right;font-weight:700">${fmt(p.homeHealthReport)}</td></tr>
+          <tr><td style="padding:8px;color:var(--gray-600)">Project Manager Add-On</td><td style="padding:8px;text-align:right;font-weight:700">${fmt(p.projectManager)}/mo</td></tr>
+          <tr><td style="padding:8px;color:var(--gray-600)">Background Check</td><td style="padding:8px;text-align:right;font-weight:700">${fmt(p.backgroundCheck)}</td></tr>
+          <tr><td style="padding:8px;color:var(--gray-600)">Dispute Mediation</td><td style="padding:8px;text-align:right;font-weight:700">${fmt(p.disputeMediation)}</td></tr>
+        </table>
+        <div style="margin-top:12px">
+          <button class="btn btn-outline btn-sm btn-block" onclick="setView('prices')">✏️ Edit All Prices</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+
+// ════════════════════════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function(){
+  render();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+// ═══════════════════════════════════════════════════════════════
+// Edge Function: stripe-webhook
+// POST /functions/v1/stripe-webhook
+// Handles all Stripe webhook events — payment, subscription, payouts
+// Set this URL in Stripe Dashboard → Webhooks
+// ═══════════════════════════════════════════════════════════════
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import Stripe from "https://esm.sh/stripe@13.0.0?target=deno";
+
+const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2023-10-16" });
+const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET")!;
+const corsHeaders = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "stripe-signature, content-type" };
+
+serve(async (req) => {
+  const body = await req.text();
+  const sig = req.headers.get("stripe-signature");
+
+  let event: Stripe.Event;
+  try {
+    event = stripe.webhooks.constructEvent(body, sig!, webhookSecret);
+  } catch (e) {
+    return new Response(`Webhook Error: ${e.message}`, { status: 400 });
+  }
+
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+  // Log event
+  await sb.from("stripe_events").upsert({ stripe_id: event.id, event_type: event.type, payload: event.data.object as any });
+
+  try {
+    switch (event.type) {
+
+      case "payment_intent.succeeded": {
+        const pi = event.data.object as Stripe.PaymentIntent;
+        const projectId = pi.metadata.project_id;
+        const bidId = pi.metadata.bid_id;
+        if (!projectId) break;
+
+        // Update escrow status to held
+        await sb.from("projects").update({ escrow_status: "held", status: "hired",
+          hired_bid_id: bidId, hired_contractor_id: pi.metadata.contractor_id,
+          hired_at: new Date().toISOString(), escrow_amount: pi.amount / 100 }).eq("id", projectId);
+
+        // Reject other bids
+        if (bidId) {
+          await sb.from("bids").update({ status: "accepted" }).eq("id", bidId);
+          await sb.from("bids").update({ status: "rejected" }).eq("project_id", projectId).neq("id", bidId);
+        }
+
+        // Update transaction
+        await sb.from("transactions").update({ status: "held" }).eq("stripe_pi", pi.id);
+
+        // Notify contractor
+        await sb.from("notifications").insert({ user_id: pi.metadata.contractor_id, type: "project_hired",
+          title: "🎉 You've been hired!", body: "A homeowner accepted your bid. Check your Active Jobs.", project_id: projectId });
+        break;
+      }
+
+      case "payment_intent.payment_failed": {
+        const pi = event.data.object as Stripe.PaymentIntent;
+        await sb.from("transactions").update({ status: "disputed" }).eq("stripe_pi", pi.id);
+        break;
+      }
+
+      case "transfer.created": {
+        const transfer = event.data.object as Stripe.Transfer;
+        await sb.from("transactions").update({ status: "completed", stripe_transfer: transfer.id }).eq("stripe_transfer", transfer.id);
+        break;
+      }
+
+      case "customer.subscription.created":
+      case "customer.subscription.updated": {
+        const sub = event.data.object as Stripe.Subscription;
+        const tier = sub.metadata.tier || "free";
+        const customerId = sub.customer as string;
+        const { data: profile } = await sb.from("profiles").select("id").eq("stripe_customer_id", customerId).single();
+        if (profile) {
+          await sb.from("contractor_profiles").update({
+            tier: tier as any, subscription_id: sub.id,
+            subscription_status: sub.status
+          }).eq("id", profile.id);
+        }
+        break;
+      }
+
+      case "customer.subscription.deleted": {
+        const sub = event.data.object as Stripe.Subscription;
+        const customerId = sub.customer as string;
+        const { data: profile } = await sb.from("profiles").select("id").eq("stripe_customer_id", customerId).single();
+        if (profile) {
+          await sb.from("contractor_profiles").update({ tier: "free", subscription_id: null, subscription_status: "inactive" }).eq("id", profile.id);
+        }
+        break;
+      }
+
+      case "account.updated": {
+        const account = event.data.object as Stripe.Account;
+        if (account.charges_enabled && account.payouts_enabled) {
+          const { data: cp } = await sb.from("contractor_profiles").select("id").eq("stripe_account_id", account.id).single();
+          if (cp) {
+            await sb.from("contractor_profiles").update({ subscription_status: "active" }).eq("id", cp.id);
+            await sb.from("notifications").insert({ user_id: cp.id, type: "system",
+              title: "✅ Bank account verified!", body: "Your Stripe Connect account is active. You can now receive payouts." });
+          }
+        }
+        break;
+      }
+    }
+
+    await sb.from("stripe_events").update({ processed: true }).eq("stripe_id", event.id);
+    return new Response(JSON.stringify({ received: true }), { headers: corsHeaders });
+
+  } catch (e) {
+    await sb.from("stripe_events").update({ processed: false, error: e.message }).eq("stripe_id", event.id);
+    return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: corsHeaders });
+  }
+});
